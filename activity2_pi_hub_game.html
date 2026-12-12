@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the PI Hub v2</title>
+<meta name="claude:search" content="A lecturer's screen for a classroom game about a shared Physical Internet hub. A large and a small firm, each knowing only its own size, secretly predict each other's choice and then decide to join the hub or stay on their own; the screen reveals the prediction gap, the outcome and whether it is a Nash equilibrium.">
+<!--
+  VERSION 2: Firm A is a large national contractor, Firm B a small local specialist; each firm's size is only on its own
+  card (pi_hub_game_v2_cards.html). Hidden profits [A, B]: both join +800, +200; A joins, B stays +300, 0;
+  A stays, B joins +500, -400; both stay 0, 0. A's dominant choice is to join; Nash equilibrium = both join.
+  The original game is kept as pi_hub_game.html.
+  The deal is on the cards (like the police offer in the prisoner's dilemma), profit this year:
+    both join +300 each; join alone -600 (the other, staying out, +900: reads your published costs, wins the next phase); both stay 0.
+    Nash equilibrium: both stay. Best for both: both join.
+  Lecturer-operated. Placed with the Physical Internet. Cards: pi_hub_game_cards.html (goal = maximise your firm's
+  profit this year; the deal is spelled out, so both choices are tempting).
+  Two rival main contractors, A and B, building next door to each other and bidding for the same next phase. Each votes once, secretly (eyes closed), for Option 1 or Option 2. On Firm A's card Option 1 = join;
+  on Firm B's card Option 1 = stay out (flipped), so calling the option numbers reveals nothing. MAP decodes them.
+  The majority is the firm's choice (a tie counts as staying out).
+  Nash test: a firm that is maximising its own profit chooses its best reply to what it expects. So the outcome is a
+  Nash equilibrium when each firm's prediction of the other was right: then neither would change on seeing the result.
+  If a prediction was wrong, that firm would want to change: the outcome is not stable.
+-->
+<style>
+  :root { --ink: #111111; --a: #4a3aa7; --b: #b35c00; --join: #009e73; --stay: #d55e00; --ok: #e0a800; --panel: #f5f3ee; --edge: #dedad0; --bg: #ffffff; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; }
+  .wrap { max-width: 1540px; margin: 0 auto; padding: 14px 26px; }
+  h1 { margin: 0 0 12px; font-size: 34px; }
+  h1 small { font-size: 20px; font-weight: 400; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+  .tabs button { flex: 1; font-size: 22px; font-weight: 700; padding: 12px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+  .tabs button.on { background: var(--ink); color: #fff; }
+  .panel { background: var(--panel); border: 1.5px solid var(--edge); border-radius: 14px; padding: 18px 22px; }
+  .secret { display: flex; justify-content: space-between; align-items: center; font-size: 19px; margin-bottom: 10px; }
+  .secret button { font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+  .question { font-size: 32px; font-weight: 800; text-align: center; margin: 4px 0 18px; }
+  .cos { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .co { background: #fff; border: 2px solid var(--edge); border-radius: 14px; padding: 16px 22px; }
+  .co h2 { margin: 0 0 4px; font-size: 30px; }
+  .co .ask { font-size: 22px; margin: 0 0 12px; }
+  .a { color: var(--a); } .b { color: var(--b); }
+  .vote { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+  .vote label { width: 170px; font-size: 26px; font-weight: 700; }
+  .vote input { width: 96px; font-size: 38px; font-weight: 700; text-align: center; padding: 2px; border: 2px solid var(--edge); border-radius: 10px; }
+  .vote button { width: 50px; height: 50px; font-size: 28px; border-radius: 10px; border: 2px solid var(--edge); background: #fff; cursor: pointer; }
+  .masked input { -webkit-text-security: disc; }
+  .next { display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px; }
+  .next button { font-size: 22px; font-weight: 700; padding: 12px 26px; border-radius: 10px; cursor: pointer; }
+  .next .go { background: var(--ink); color: #fff; border: none; }
+  .next .reset { background: #fff; border: 2px solid var(--ink); color: var(--ink); }
+  .headline { font-size: 30px; font-weight: 800; margin: 0 0 14px; }
+  h4 { margin: 0 0 8px; font-size: 22px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g { background: #fff; border: 1.5px solid var(--edge); border-radius: 12px; padding: 12px 16px; }
+  .g .t { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; margin: 8px 0; font-size: 18px; font-weight: 700; }
+  .bar { height: 40px; border-radius: 8px; overflow: hidden; display: flex; border: 1.5px solid var(--edge); background: #fff; }
+  .bar div { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; white-space: nowrap; overflow: hidden; }
+  .j { background: var(--join); } .s { background: var(--stay); }
+  .out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cell { background: #fff; border: 2px solid var(--edge); border-radius: 12px; padding: 12px; text-align: center; font-size: 18px; min-height: 92px; }
+  .cell .you { font-size: 15px; font-weight: 800; letter-spacing: .06em; min-height: 18px; }
+  .cell .who { font-size: 21px; font-weight: 800; }
+  .cell.here { background: #fff4cc; border: 5px solid var(--ink); }
+  .verdict { font-size: 24px; font-weight: 700; line-height: 1.3; margin-top: 14px; }
+  .key { font-size: 16px; margin-top: 8px; }
+  .hidden { display: none; }
+  table.m { border-collapse: separate; border-spacing: 10px; width: 100%; }
+  table.m th { font-size: 21px; padding: 4px; }
+  table.m th.corner { font-size: 15px; font-weight: 400; text-align: left; }
+  table.m td { background: #fff; border: 2px solid var(--edge); border-radius: 14px; height: 150px; text-align: center; font-size: 34px; }
+  table.m td.ne { background: #fff4cc; border-color: var(--ok); border-width: 4px; }
+  table.m td.best { outline: 4px dashed var(--join); outline-offset: 4px; }
+  table.m td.here { box-shadow: 0 0 0 6px var(--ink); }
+  .pay { display: flex; justify-content: center; gap: 22px; }
+  .br { font-weight: 800; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 4px; }
+  .tag { display: block; font-size: 17px; font-weight: 700; margin-top: 8px; min-height: 22px; }
+  .why { font-size: 19px; line-height: 1.45; padding-left: 22px; margin: 0; }
+  .why li { margin-bottom: 10px; }
+  @media (max-width: 900px) { .cos, .grid2, .out { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Join the PI hub? <small>Two firms on one Cambridge street. Each wants the most profit this year.</small></h1>
+  <div class="tabs">
+    <button data-tab="dec" class="on">Vote</button>
+    <button data-tab="res">Result</button>
+    <button data-tab="hid">What game theory says</button>
+  </div>
+  <div class="panel" id="vote"></div>
+  <div class="panel hidden" id="result">
+    <div class="headline" id="headline"></div>
+    <div class="grid2">
+      <div>
+        <h4>How each firm voted</h4>
+        <div id="gap"></div>
+      </div>
+      <div>
+        <h4>Where your choices led</h4>
+        <div class="out" id="out"></div>
+      </div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="next"><button class="go" id="toHid">What does game theory say? →</button></div>
+  </div>
+  <div class="panel hidden" id="hidden">
+    <div class="headline">What game theory says: Firm A was large, Firm B small</div>
+    <div class="grid2">
+      <div>
+        <table class="m">
+          <tr><th class="corner"><span class="a">A</span> ↓ &nbsp; <span class="b">B</span> →</th><th class="b">B joins</th><th class="b">B stays</th></tr>
+          <tr><th class="a">A joins</th><td id="h00"></td><td id="h01"></td></tr>
+          <tr><th class="a">A stays</th><td id="h10"></td><td id="h11"></td></tr>
+        </table>
+      </div>
+      <div>
+        <h4>Why</h4>
+        <ul class="why">
+          <li><b>Both join:</b> the large firm books the small firm's crews and cranes to deliver its pipeline (+£800k); the small firm gets more work and bulk prices (+£200k).</li>
+          <li><b>Large joins, small stays out:</b> the hub still helps the large firm's own volume (+£300k); the small firm carries on as usual (£0).</li>
+          <li><b>Small joins, large stays out:</b> the large firm reads the small firm's clients and prices and takes its market (+£500k); the small firm loses (−£400k).</li>
+          <li><b>Both stay out:</b> as usual. £0.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="verdict" id="hverdict"></div>
+    <div class="key"><b><u>Underlined</u></b> = each firm's best reply to the other's choice. ★ Nash equilibrium: both firms are giving their best reply, so neither gains by changing alone. Dashed green = best for both. Black outline = your class. Illustrative numbers.</div>
+    <div class="next"><button class="reset" id="reset">Start again</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  // v[firm] = { dec: [join, stay out] }
+  const v = { A: { dec: [0, 0] }, B: { dec: [0, 0] } };
+  let tab = "dec", masked = false;
+  const TXT = {
+    dec:  { q: "Option 1 or Option 2?", ask: () => "Hands up for:",
+            opts: ["Option 1", "Option 2"], next: "Show result →", to: "res" },
+  };
+  const MAP = { A: [0, 1], B: [1, 0] };                      // option 1, option 2 -> join (0) / stay out (1)
+  const major = a => (a[0] > a[1] ? 0 : 1);                    // 0 = join, 1 = stay; a tie counts as staying
+  const pct = a => { const t = a[0] + a[1]; return t ? Math.round(100 * a[0] / t) : 0; };
+  const lbl = (x, w) => (x >= 30 ? x + "% " + w : x >= 9 ? x + "%" : "");
+  const bar = p => `<div class="bar"><div class="j" style="width:${p}%">${lbl(p, "join")}</div>` +
+                   `<div class="s" style="width:${100 - p}%">${lbl(100 - p, "stay")}</div></div>`;
+  const word = c => (c === 0 ? "join" : "stay");
+
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+    $("vote").classList.toggle("hidden", t === "res" || t === "hid");
+    $("result").classList.toggle("hidden", t !== "res");
+    $("hidden").classList.toggle("hidden", t !== "hid");
+    if (t === "res") show(); else if (t === "hid") reveal(); else drawVote();
+  }
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+  function drawVote() {
+    const T = TXT[tab];
+    const box = (k, o) => `
+      <div class="co"><h2 class="${k.toLowerCase()}">Firm ${k}</h2><p class="ask">${T.ask(o)}</p>
+        ${T.opts.map((l, n) => { const i = MAP[k][n]; return `<div class="vote"><label>${l}</label>
+          <button data-k="${k}" data-o="${i}" data-d="-1">−</button>
+          <input data-k="${k}" data-o="${i}" type="number" min="0" value="${v[k][tab][i]}">
+          <button data-k="${k}" data-o="${i}" data-d="1">+</button></div>`; }).join("")}</div>`;
+    $("vote").innerHTML = `<div class="secret"><span>Each firm: hands up for Option 1, then Option 2.</span></div>
+      <div class="question">${T.q}</div><div class="cos">${box("A", "B")}${box("B", "A")}</div>
+      <div class="next"><button class="go" id="nextBtn">${T.next}</button></div>`;
+    $("vote").classList.toggle("masked", masked);
+    $("vote").querySelectorAll("button[data-k]").forEach(b => b.addEventListener("click", () => {
+      const a = v[b.dataset.k][tab]; a[b.dataset.o] = Math.max(0, a[b.dataset.o] + parseInt(b.dataset.d, 10)); drawVote();
+    }));
+    $("vote").querySelectorAll("input").forEach(i => i.addEventListener("input", () => {
+      v[i.dataset.k][tab][i.dataset.o] = Math.max(0, parseInt(i.value, 10) || 0);
+    }));
+    $("nextBtn").addEventListener("click", () => setTab(T.to));
+  }
+
+  function show() {
+    const g = me => `
+      <div class="g" style="margin-bottom:12px"><div class="row"><span class="${me.toLowerCase()}">Firm ${me}</span>${bar(pct(v[me].dec))}</div></div>`;
+    $("gap").innerHTML = g("A") + g("B");
+    const a = major(v.A.dec), b = major(v.B.dec);
+    const name = { "00": "Shared PI hub", "01": "Half a hub", "10": "Half a hub", "11": "No hub" };
+    const sub = { "00": "both firms join", "01": "A joins, B stays", "10": "A stays, B joins", "11": "both stay on their own" };
+    const here = `${a}${b}`;
+    $("out").innerHTML = ["00", "01", "10", "11"].map(k => `
+      <div class="cell ${k === here ? "here" : ""}"><div class="you">${k === here ? "YOUR CLASS" : ""}</div>
+        <div class="who">${name[k]}</div><div>${sub[k]}</div></div>`).join("");
+    $("headline").textContent = here === "00" ? "Your choices lead to a shared PI hub."
+      : here === "11" ? "Your choices do not lead to a PI hub." : "Your choices lead to only half a hub.";
+    $("verdict").textContent = here === "00" ? "Both firms joined."
+      : here === "11" ? "Both firms stayed out."
+      : `Firm ${a === 0 ? "A" : "B"} joined alone; Firm ${a === 0 ? "B" : "A"} stayed out.`;
+  }
+
+  // hidden payoffs, profit this year (GBP thousand): H[i][j] = [A, B]; 0 = join, 1 = stay (a prisoner's dilemma)
+  const H = [[[800, 200], [300, 0]], [[500, -400], [0, 0]]];   // [A big, B small]
+  const money = x => (x > 0 ? "+" : x < 0 ? "−" : "") + "£" + Math.abs(x) + "k";
+  function reveal() {
+    const a = major(v.A.dec), b = major(v.B.dec);
+    const ne = [];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const ab = H[i][j][0] >= H[1 - i][j][0], bb = H[i][j][1] >= H[i][1 - j][1], isNe = ab && bb;
+      if (isNe) ne.push(`${i}${j}`);
+      const c = $(`h${i}${j}`), here = i === a && j === b;
+      c.className = (isNe ? "ne " : "") + (i === 0 && j === 0 ? "best " : "") + (here ? "here" : "");
+      c.innerHTML = `<div class="pay"><span class="a ${ab ? "br" : ""}">${money(H[i][j][0])}</span>` +
+                    `<span class="b ${bb ? "br" : ""}">${money(H[i][j][1])}</span></div>` +
+                    `<span class="tag">${isNe ? "★ Nash equilibrium" : ""}${here ? (isNe ? " · " : "") + "Your class" : ""}</span>`;
+    }
+    const got = H[a][b];
+    let msg = `Your class: A ${money(got[0])}, B ${money(got[1])}. `;
+    if (a === 0 && b === 0) msg += "At the Nash equilibrium. Both firms took the risk of trusting, and both gained.";
+    else if (a === 0 && b === 1) msg += "Not at the Nash equilibrium. The small firm stayed out from fear; joining would have earned it £200k.";
+    else if (a === 1 && b === 0) msg += "Not at the Nash equilibrium. The large firm chose to exploit rather than share; it took £500k, but sharing would have earned it £800k.";
+    else msg += "Not at the Nash equilibrium. Suspicion kept both firms out, so no one gained.";
+    $("hverdict").textContent = msg;
+  }
+  $("toHid").addEventListener("click", () => setTab("hid"));
+
+  $("reset").addEventListener("click", () => {
+    ["A", "B"].forEach(k => { v[k].dec = [0, 0]; });
+    setTab("dec");
+  });
+  window.__pi = { v, setTab };
+  setTab("dec");
+}
+</script>
+</body>
+</html>

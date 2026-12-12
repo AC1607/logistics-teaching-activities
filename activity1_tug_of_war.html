@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same machine, different pulls</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Lecturer-operated dashboard for the projector, three groups side by side.
+   One input, one output: each group scores five questions 1-10 (10 = a strong reason to do it yourself);
+   the average places a marker on a 1-10 ruler split into 4PL | 3PL | 2PL | 1PL, and the rope leans with it.
+   The five questions are the tug-of-war strands in plain words (lecturer's key, not shown):
+   edge = core, money = capital, how often = scale, coordinating = interfaces, deciding = control.
+   Zone boundaries are a teaching guide, not a published rule. Opens offline (fonts fall back). */
+:root{--ink:#111;--soft:#f4f2ee;--line:#d8d4cc;--prov:#b35c00;--provfc:#fde8cf;--you:#4a3aa7;--youfc:#eeebfa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.4 Figtree,"Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 22px 2px}
+h1{font-size:32px;line-height:1.05;margin:0}
+.job{font-size:18px;margin:0}
+.hint{margin:2px 22px 4px;font-size:16px}
+.reset{all:unset;cursor:pointer;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:6px 22px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.col{border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.top{display:flex;gap:10px;align-items:center}
+.col h2{margin:0;font-size:24px;white-space:nowrap;flex:none}
+.top select{flex:1}
+select{width:100%;font:inherit;font-size:16px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.firmd{font-size:15px;margin:3px 0 0}
+svg{display:block;width:100%;height:auto}
+.q{margin:6px 0 2px}
+.q b{font-size:15px}.q p{margin:0;font-size:15px;line-height:1.25}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:8px}
+input[type=range]{width:100%;height:26px;accent-color:#555}
+.val{font-size:20px;font-weight:800;text-align:right}
+.val.unset{color:#777;font-weight:600}
+.ruler{position:relative;display:grid;grid-template-columns:2.5fr 2fr 2fr 2.5fr;margin:10px 0 2px;border-radius:8px;overflow:hidden;font-size:14px;font-weight:800;text-align:center}
+.ruler span{padding:5px 0}
+.z4{background:#b35c00;color:#fff}.z3{background:#fde8cf;color:#b35c00}.z2{background:#eeebfa;color:#4a3aa7}.z1{background:#4a3aa7;color:#fff}
+.nums{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin:0 2px}
+.mark{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink);transform:translateX(-50%);transition:left .5s}
+.res{margin-top:6px;border-top:2px solid var(--ink);padding-top:6px}
+.pl{font-size:30px;font-weight:800;line-height:1}
+.say{font-size:15px;margin:3px 0 0}
+.compare{margin:6px 22px 16px;border:2px solid var(--ink);border-radius:16px;padding:8px 16px;display:flex;gap:24px;flex-wrap:wrap;align-items:baseline}
+.compare b{font-size:21px}
+.pair{font-size:19px}.pn{font-weight:600}
+select:focus-visible,input:focus-visible,.reset:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.team,.mark{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Same machine, different pulls</h1>
+  <p class="job">Every group: <b>an excavator, needed on and off across your projects</b></p>
+  <button class="reset" id="reset" type="button">Reset</button>
+</header>
+<p class="hint">Score each question for your firm, 1 to 10. <b>1 = not at all, 10 = very much.</b> High scores pull towards owning it yourself.</p>
+<div class="grid" id="grid"></div>
+<div class="compare" aria-live="polite">
+  <b>Biggest difference</b>
+  <span class="pair"><span class="pn">Groups 1 and 2:</span> <b id="d01">–</b></span>
+  <span class="pair"><span class="pn">Groups 2 and 3:</span> <b id="d12">–</b></span>
+  <span class="pair"><span class="pn">Groups 1 and 3:</span> <b id="d02">–</b></span>
+</div>
+
+<script>
+{
+const FIRMS=[
+ {k:"A",t:"Small regional builder",d:"Needs an excavator a few times a year"},
+ {k:"B",t:"Large contractor",d:"30 sites, digging somewhere every week"},
+ {k:"C",t:"Tight city-centre site",d:"Short digs, no space to park plant"}];
+const QS=[
+ {s:"Your edge",q:"Does having your own excavator help you win work?"},
+ {s:"Money",q:"Can you afford to buy and keep excavators?"},
+ {s:"How often",q:"How often do you need an excavator?"},
+ {s:"Coordinating",q:"Can you handle delivery, servicing and repairs yourself?"},
+ {s:"Deciding",q:"How important is it to control when and where it goes?"}];
+/* zones on the 1-10 average: below 3.5 = 4PL, 3.5-5.5 = 3PL, 5.5-7.5 = 2PL, 7.5 and above = 1PL */
+const ZONES=[[3.5,"4PL","Pay a coordinator to arrange it all"],[5.5,"3PL","Pay a hire firm to store and move it"],
+ [7.5,"2PL","Pay a haulier to move it; keep the rest"],[11,"1PL","Do every job yourself"]];
+const fresh=i=>({firm:["A","B","C"][i],score:[null,null,null,null,null]});
+let G=[0,1,2].map(fresh);
+const svgNS="http://www.w3.org/2000/svg";
+function el(n,a){const e=document.createElementNS(svgNS,n);for(const k in a)e.setAttribute(k,a[k]);return e}
+function ropeSVG(){
+  const s=el("svg",{viewBox:"0 0 400 84",role:"img","aria-label":"Tug of war rope"});
+  s.appendChild(el("line",{x1:200,y1:2,x2:200,y2:82,stroke:"#111","stroke-dasharray":"4 4","stroke-width":1.5}));
+  const t=el("g",{class:"team",style:"transition:transform .6s cubic-bezier(.3,1.4,.5,1)"});
+  t.appendChild(el("line",{x1:-60,y1:46,x2:460,y2:46,stroke:"#a0763e","stroke-width":6,"stroke-linecap":"round"}));
+  t.appendChild(el("line",{x1:200,y1:46,x2:200,y2:54,stroke:"#111","stroke-width":2}));
+  t.appendChild(el("rect",{x:186,y:54,width:28,height:15,rx:2,fill:"#0072b2"}));
+  for(let i=0;i<5;i++)for(const sd of[-1,1]){
+    const x=200+sd*(42+i*30),c=sd<0?"#b35c00":"#4a3aa7";
+    const g=el("g",{fill:c,stroke:c,"stroke-linecap":"round","stroke-width":5});
+    g.appendChild(el("circle",{cx:x+sd*9,cy:18,r:7,stroke:"none"}));
+    g.appendChild(el("line",{x1:x+sd*7,y1:26,x2:x-sd*2,y2:56}));
+    g.appendChild(el("line",{x1:x+sd*4,y1:34,x2:x-sd*10,y2:46}));
+    g.appendChild(el("line",{x1:x-sd*2,y1:56,x2:x+sd*8,y2:80}));
+    g.appendChild(el("line",{x1:x-sd*2,y1:56,x2:x-sd*12,y2:80}));
+    t.appendChild(g);
+  }
+  s.appendChild(t);return s;
+}
+const grid=document.getElementById("grid");
+grid.innerHTML=[0,1,2].map(i=>`<section class="col" data-g="${i}">
+ <div class="top"><h2>Group ${i+1}</h2><select aria-label="Group ${i+1} firm">${FIRMS.map(f=>`<option value="${f.k}">${f.k}. ${f.t}</option>`).join("")}</select></div>
+ <p class="firmd"></p>
+ <div class="rope"></div>
+ ${QS.map((q,j)=>`<div class="q"><b>${q.s}</b><p>${q.q}</p>
+ <div class="sl"><input type="range" min="1" max="10" step="1" value="5" data-q="${j}" aria-label="Group ${i+1}: ${q.q}"><span class="val unset">–</span></div></div>`).join("")}
+ <div class="ruler"><span class="z4">4PL</span><span class="z3">3PL</span><span class="z2">2PL</span><span class="z1">1PL</span><i class="mark" style="left:50%"></i></div>
+ <div class="nums"><span>1 · pay others</span><span>do it yourself · 10</span></div>
+ <div class="res"><div class="pl"></div><p class="say"></p></div>
+</section>`).join("");
+grid.querySelectorAll(".rope").forEach(r=>r.appendChild(ropeSVG()));
+grid.addEventListener("input",e=>{
+  if(!e.target.matches("input[type=range]"))return;
+  G[+e.target.closest(".col").dataset.g].score[+e.target.dataset.q]=+e.target.value;render();
+});
+grid.addEventListener("change",e=>{
+  if(!e.target.matches("select"))return;
+  G[+e.target.closest(".col").dataset.g].firm=e.target.value;render();
+});
+document.getElementById("reset").addEventListener("click",()=>{
+  G=[0,1,2].map(fresh);grid.querySelectorAll("input[type=range]").forEach(r=>r.value=5);render();
+});
+function render(){
+  grid.querySelectorAll(".col").forEach(c=>{
+    const g=G[+c.dataset.g],f=FIRMS.find(x=>x.k===g.firm);
+    c.querySelector("select").value=g.firm;
+    c.querySelector(".firmd").textContent=f.d;
+    c.querySelectorAll(".val").forEach((v,j)=>{const s=g.score[j];v.textContent=s===null?"–":s;v.classList.toggle("unset",s===null)});
+    const set=g.score.filter(s=>s!==null),all=set.length===5;
+    const avg=set.length?set.reduce((a,b)=>a+b,0)/set.length:5.5;
+    c.querySelector(".team").style.transform=`translateX(${(avg-5.5)*16}px)`;
+    c.querySelector(".mark").style.left=`${(avg-1)/9*100}%`;
+    if(all){
+      const z=ZONES.find(z=>avg<z[0]);
+      c.querySelector(".pl").textContent=`${z[1]}  (average ${avg.toFixed(1)})`;
+      c.querySelector(".say").textContent=`The rope points towards: ${z[2].toLowerCase()}.`;
+    }else{
+      c.querySelector(".pl").textContent=`${set.length} of 5 scored`;
+      c.querySelector(".say").textContent="Score all five to see where the rope points.";
+    }
+  });
+  /* for each pair of groups: the question(s) where their scores differ most */
+  for(const [a,b] of [[0,1],[1,2],[0,2]]){
+    const out=document.getElementById(`d${a}${b}`),A=G[a].score,B=G[b].score;
+    if(A.includes(null)||B.includes(null)){out.textContent="–";continue}
+    const diff=QS.map((q,j)=>Math.abs(A[j]-B[j])),best=Math.max(...diff);
+    out.textContent=best===0?"none":QS.filter((q,j)=>diff[j]===best).map(q=>q.s).join(", ");
+  }
+}
+render();
+}
+</script>
+</body>
+</html>

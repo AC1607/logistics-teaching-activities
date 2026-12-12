@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>PI Hub Firm A Card</title>
+<meta name="claude:search" content="Two printable role cards for a classroom game about a shared Physical Internet consolidation hub for construction deliveries. Each card gives a firm, one large and one small (each knows only its own size), its goal and the facts of two options, join the shared hub or stay on its own, as a decision brief: the situation, two choices, what the team knows, and a profit range that depends on both firms' choices.">
+<!-- VERSION 2 (big firm vs small firm; sizes known only from each firm's own card). Printable role cards for pi_hub_game_v2.html: one A4 page per firm. A decision brief, not a game: the payoff table is NOT shown (it is
+     revealed only on the screen's last tab). Goal: maximise your firm's profit. Illustrative. Illustrative scenario. -->
+<style>
+  @page { size: A4; margin: 12mm; }
+  @media print { .card { margin: 0; break-inside: avoid; } }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #111111; margin: 0; }
+  .card { page-break-after: always; border: 3px solid var(--c); border-radius: 14px; padding: 18px 22px; margin: 10px; }
+  .card:last-child { page-break-after: auto; }
+  h1 { margin: 0 0 4px; font-size: 30px; color: var(--c); }
+  h1 small { font-size: 20px; font-weight: 400; color: #111111; }
+  .goal { font-size: 21px; font-weight: 800; margin: 10px 0; padding: 10px 14px; background: #f5f3ee; border-left: 6px solid var(--c); }
+  p, li { font-size: 17.5px; line-height: 1.45; }
+  h2 { font-size: 21px; margin: 16px 0 4px; color: var(--c); }
+  ul { margin: 4px 0 0; padding-left: 22px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .opt { border: 2px solid #dedad0; border-radius: 12px; padding: 10px 14px; }
+  .opt h3 { margin: 0 0 6px; font-size: 22px; color: var(--c); }
+  .vote { margin-top: 16px; font-size: 19px; line-height: 1.5; padding: 10px 14px; background: #f5f3ee; border-radius: 10px; }
+  .note { font-size: 13px; margin-top: 12px; }
+  .range { font-size: 19px; line-height: 1.45; padding: 10px 14px; border: 2px solid var(--c); border-radius: 10px; }
+  .opt h3 { text-align: center; }
+  .opt .what { font-size: 18px; color: #111111; }
+  table.deal { border-collapse: collapse; width: 100%; font-size: 16.5px; margin-top: 4px; }
+  table.deal td { border: 1.5px solid #dedad0; padding: 8px 10px; vertical-align: top; line-height: 1.35; }
+  table.deal td.v { font-weight: 800; white-space: nowrap; width: 170px; }
+  table.deal td small { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="card" style="--c:#4a3aa7">
+  <h1>Firm A <small>Cambridge</small></h1>
+  <p class="goal">Your goal: make your firm as profitable as possible this year.</p>
+  <p><b>Only your firm knows this:</b> you are a large national contractor with several sites in Cambridge and a big pipeline of work. You do not tell other firms your size.</p>
+  <h2>A shared Physical Internet hub has opened</h2>
+  <p>A shared hub on the ring road, for an annual fee. Members pool deliveries and bulk buying, and can book each other's spare cranes and specialist crews through the hub. The hub publishes each member's order volumes, prices and client sites, so members can plan together.</p>
+  <h2>What your team knows</h2>
+  <ul>
+    <li>Booking other members' specialist crews and cranes could let you take on more of your pipeline at lower cost.</li>
+    <li>But your pipeline, prices and sites would be visible to the other members, who could use them to win work from you.</li>
+    <li>Another firm on the street is deciding at the same time. You do not know its size, or what it really wants from the hub.</li>
+  </ul>
+  <p class="range">Your finance director's view: depending on what you <b>and</b> the other firm decide, this choice could change this year's profit by <b>up to about £800k</b>.</p>
+  <div class="opts">
+    <div class="opt"><h3>Option 1<br><span class="what">Join the hub</span></h3></div>
+    <div class="opt"><h3>Option 2<br><span class="what">Stay out</span></h3></div>
+  </div>
+</div>
+
+</body>
+</html>
